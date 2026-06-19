@@ -5,1211 +5,581 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#f5f3f0">
+  <meta name="theme-color" content="#faf9f7">
   <title>静默健身日志 · 打卡日历</title>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
-      --bg-main: #f5f3f0;
-      --card-bg: #fcfaf8;
-      --text-dark: #2c2a28;
-      --text-light: #b5aea7;
-      --text-extra: #ccc6c0;
-      --accent-light-bg: #f0ebe6;
-      --accent-bg: #f5f1ed;
-      --border-fade: #e8e3df;
-      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.02);
-      --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.04);
-      --radius-lg: 32px;
-      --radius-full: 999px;
-      --radius-sm: 16px;
-      --transition-fast: 0.15s ease;
-      --transition-normal: 0.25s ease;
-      --font-display: Georgia, 'Times New Roman', serif;
-      --font-main: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-      --clay-light: #e2c8b4;
-      --clay-normal: #d4a373;
-      --clay-dark: #b9855c;
-      --current-theme: var(--clay-normal);
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --bg: #faf9f7;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-2: #8c8780;
+      --text-3: #c4bfb8;
+      --accent: #d4a373;
+      --accent-light: #f0ebe4;
+      --accent-bg: #f5f0ea;
+      --line: #eeeae5;
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      width: 100%;
-      height: 100%;
-      overflow-x: hidden;
-    }
-
-    body {
-      background: var(--bg-main);
-      min-height: 100dvh;
-      display: flex;
-      justify-content: center;
-      align-items: stretch;
-      font-family: var(--font-main);
+      width: 100%; height: 100%; overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
       -webkit-font-smoothing: antialiased;
-      padding: 0;
     }
-
-    /* === 移动端全屏卡片 === */
-    .app-card {
-      width: 100%;
-      max-width: 480px;
-      background: var(--card-bg);
-      border-radius: 0;
-      padding: calc(12px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
-      box-shadow: none;
-      position: relative;
-      overflow: visible;
-      transition: transform var(--transition-normal);
-      display: flex;
-      flex-direction: column;
+    body {
+      background: var(--bg);
       min-height: 100dvh;
     }
 
-    /* 大屏恢复卡片样式 */
-    @media (min-width: 481px) {
-      body {
-        padding: 20px;
-        align-items: center;
-      }
-      .app-card {
-        border-radius: var(--radius-lg);
-        padding: 32px 24px 28px;
-        box-shadow: var(--shadow-lg), var(--shadow-sm);
-        min-height: auto;
-      }
-    }
-
-    .app-card:active {
-      transform: scale(0.998);
-    }
-
-    /* === 顶部主题栏 === */
-    .top-theme-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-    }
-    .app-title {
-      font-family: var(--font-display);
-      font-size: 13px;
-      color: var(--text-light);
-      letter-spacing: 1px;
-    }
-    .theme-group {
-      display: flex;
-      gap: 6px;
-    }
-    .theme-dot {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: all var(--transition-fast);
-    }
-    .theme-dot.active {
-      border-color: var(--text-light);
-    }
-    .theme-dot:active {
-      transform: scale(0.85);
-    }
-    .dot-clay-light { background: var(--clay-light); }
-    .dot-clay-normal { background: var(--clay-normal); }
-    .dot-clay-dark { background: var(--clay-dark); }
-
-    /* === 进度环 + 月份导航 合并区域 === */
-    .header-section {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 8px 0 12px;
-      gap: 12px;
-    }
-    .header-left {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .month-year-title {
-      font-family: var(--font-display);
-      font-size: 20px;
-      color: var(--text-dark);
-      letter-spacing: 0.5px;
-      font-weight: 400;
-      line-height: 1.2;
-    }
-    .stat-row {
-      display: flex;
-      gap: 8px;
-    }
-    .stat-tag {
-      font-size: 12px;
-      color: var(--current-theme);
-      background: var(--accent-bg);
-      padding: 4px 10px;
-      border-radius: var(--radius-full);
-      white-space: nowrap;
-      font-family: var(--font-main);
-    }
-    .stat-tag span {
-      font-weight: 600;
-    }
-    .progress-wrap {
-      position: relative;
-      width: 56px;
-      height: 56px;
-      flex-shrink: 0;
-    }
-    .progress-ring {
-      width: 56px;
-      height: 56px;
-      transform: rotate(-90deg);
-    }
-    .progress-text {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 11px;
-      text-align: center;
-      color: var(--text-dark);
-      line-height: 1.2;
-    }
-    .progress-text .pct {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    /* === 月份切换按钮行 === */
-    .month-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .nav-btn {
-      background: var(--accent-bg);
-      border: none;
-      font-size: 18px;
-      color: var(--text-light);
-      cursor: pointer;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all var(--transition-fast);
-      font-family: var(--font-main);
-    }
-    .nav-btn:active {
-      transform: scale(0.9);
-      background: var(--accent-light-bg);
-    }
-    .nav-spacer {
-      width: 36px;
-    }
-
-    /* === 星期头部 === */
-    .week-row {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-extra);
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
-      padding: 0 2px;
-      font-family: var(--font-main);
-      font-weight: 500;
-    }
-
-    /* === 日历网格 === */
-    .calendar-grid.month-view {
-      grid-template-rows: repeat(6, 1fr);
-    }
-    .calendar-grid.week-view {
-      grid-template-rows: repeat(1, 1fr);
-    }
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px 2px;
-      margin-bottom: 12px;
-      padding: 0 2px;
-      flex: 1;
-      min-height: 0;
-      transition: all 0.3s ease;
-    }
-
-    /* === 日期单元格 === */
-    .day-cell {
-      aspect-ratio: 1 / 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border-radius: var(--radius-full);
-      font-size: 16px;
-      color: var(--text-extra);
-      cursor: pointer;
-      position: relative;
-      user-select: none;
-      transition: all var(--transition-fast);
-      font-family: var(--font-main);
-    }
-    .day-cell:active:not(.other-month):not(.disabled) {
-      background: var(--accent-light-bg);
-      transform: scale(0.92);
-    }
-
-    .day-cell.other-month {
-      color: var(--border-fade);
-      pointer-events: none;
-    }
-    .day-cell.disabled {
-      opacity: 0.35;
-      pointer-events: none;
-    }
-
-    .day-cell.today {
-      color: var(--text-dark);
-    }
-    .day-cell.today .num-wrap::after {
-      content: '';
-      position: absolute;
-      inset: -4px;
-      border-radius: 50%;
-      border: 1.5px solid var(--current-theme);
-      opacity: 0.5;
-      pointer-events: none;
-    }
-
-    .day-cell.checked {
-      color: var(--text-dark);
-      font-weight: 600;
-    }
-    .day-cell.checked {
-      background: var(--accent-light-bg);
-    }
-    .dot-mark {
-      width: 5px;
-      height: 5px;
-      background: var(--current-theme);
-      border-radius: 50%;
-      margin-top: 3px;
-      display: none;
-      animation: dotPop 0.25s ease forwards;
-    }
-    .day-cell.checked .dot-mark,
-    .day-cell.selected .dot-mark {
-      display: block;
-    }
-    @keyframes dotPop {
-      0% { opacity: 0; transform: scale(0.4); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
-    .day-cell.selected {
-      background: var(--accent-light-bg);
-      color: var(--text-dark);
-      font-weight: 600;
-    }
-
-    .num-wrap {
-      position: relative;
-      line-height: 1;
-      padding: 0 2px;
-      font-family: var(--font-main);
-    }
-    .day-cell.pending .num-wrap::after {
-      content: '';
-      position: absolute;
-      bottom: -4px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 12px;
-      height: 1.5px;
-      background: var(--current-theme);
-      border-radius: 2px;
-    }
-
-    /* === 底部操作栏 === */
-    .footer-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 10px;
-      margin-top: auto;
-      border-top: 1px solid var(--accent-light-bg);
-      position: relative;
-      gap: 8px;
-    }
-    .footer-left {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      flex: 1;
-      min-width: 0;
-    }
-    .select-tip {
-      font-size: 13px;
-      color: var(--text-light);
-      font-family: var(--font-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .select-tip strong {
-      color: var(--text-dark);
-      font-weight: 500;
-    }
-    .operate-hint {
-      font-size: 11px;
-      color: var(--text-extra);
-      font-family: var(--font-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .operate-hint .tag-btn {
-      background: var(--accent-bg);
-      padding: 2px 8px;
-      border-radius: var(--radius-full);
-      margin-left: 4px;
-    }
-    .more-btn {
-      font-size: 13px;
-      padding: 8px 14px;
-      border-radius: var(--radius-full);
-      border: none;
-      background: var(--accent-bg);
-      color: var(--text-dark);
-      cursor: pointer;
-      font-family: var(--font-main);
-      transition: var(--transition-fast);
-      flex-shrink: 0;
-    }
-    .more-btn:active {
-      opacity: 0.7;
-      transform: scale(0.96);
-    }
-    .more-menu {
-      position: absolute;
-      right: 0;
-      bottom: calc(100% + 6px);
-      min-width: 150px;
-      background: var(--card-bg);
-      border-radius: var(--radius-sm);
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
-      overflow: hidden;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(6px);
-      transition: all var(--transition-fast);
-      z-index: 100;
-    }
-    .more-menu.show {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
-    .menu-item {
-      width: 100%;
-      padding: 12px 16px;
-      background: transparent;
-      border: none;
-      text-align: left;
-      font-size: 14px;
-      color: var(--text-dark);
-      font-family: var(--font-main);
-      cursor: pointer;
-      transition: background 0.12s;
-    }
-    .menu-item:active {
-      background: var(--accent-light-bg);
-    }
-    .menu-item + .menu-item {
-      border-top: 1px solid var(--accent-bg);
-    }
-
-    /* === Toast === */
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(80px + var(--safe-bottom));
-      transform: translateX(-50%) translateY(20px);
-      padding: 10px 20px;
-      background: rgba(44, 42, 40, 0.92);
-      color: #fff;
-      border-radius: var(--radius-full);
-      font-size: 14px;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.3s ease;
-      z-index: 999;
-      font-family: var(--font-main);
-      max-width: 90vw;
-      text-align: center;
-    }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* === 双击区域 === */
-    .double-tap-area {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 60px;
-      background: transparent;
-      pointer-events: auto;
-      z-index: -1;
-    }
-
-    /* === 弹窗 === */
-    .modal-mask {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.5);
-      z-index: 9999;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      padding: 0;
-    }
-    .modal-mask.show {
-      opacity: 1;
-      pointer-events: all;
-    }
-    .modal-box {
+    /* ===== 容器 ===== */
+    .app {
       width: 100%;
       max-width: 480px;
-      background: var(--card-bg);
-      border-radius: 24px 24px 0 0;
-      padding: 20px 20px calc(20px + var(--safe-bottom));
-      transform: translateY(100%);
-      transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
-      max-height: 85vh;
-      overflow-y: auto;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: calc(10px + var(--safe-t)) 16px calc(10px + var(--safe-b));
+    }
+
+    @media (min-width: 481px) {
+      body { padding: 24px; background: #f0ede8; }
+      .app {
+        border-radius: 24px;
+        box-shadow: 0 4px 40px rgba(0,0,0,.06);
+        padding: 28px 24px 24px;
+        min-height: auto;
+        background: var(--card);
+      }
+    }
+
+    /* ===== 顶部栏 ===== */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand {
+      font-size: 11px; color: var(--text-2); letter-spacing: 2px; text-transform: uppercase;
+      font-weight: 600;
+    }
+    .themes { display: flex; gap: 6px; }
+    .t-dot {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid transparent; cursor: pointer; transition: .15s;
+    }
+    .t-dot.on { border-color: var(--text-2); }
+    .t-dot.a { background: #e2c8b4; }
+    .t-dot.b { background: #d4a373; }
+    .t-dot.c { background: #b9855c; }
+
+    /* ===== 月份标题行 ===== */
+    .month-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .mh-left { display: flex; flex-direction: column; gap: 3px; }
+    .mh-title {
+      font-size: 24px; font-weight: 700; color: var(--text);
+      letter-spacing: -0.5px; line-height: 1.15;
+    }
+    .mh-stats {
+      display: flex; gap: 6px; align-items: center;
+    }
+    .mh-stat {
+      font-size: 12px; color: var(--accent);
+      background: var(--accent-bg);
+      padding: 3px 9px; border-radius: 20px;
+    }
+    .mh-stat b { font-weight: 700; }
+
+    /* 进度环 */
+    .prog-ring {
+      width: 52px; height: 52px; flex-shrink: 0; position: relative;
+    }
+    .prog-ring svg { transform: rotate(-90deg); }
+    .prog-ring .p-label {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .prog-pct { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1; }
+    .prog-word { font-size: 9px; color: var(--text-2); margin-top: 1px; }
+
+    /* ===== 导航栏 ===== */
+    .nav-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .n-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: none; background: var(--accent-bg); color: var(--text-2);
+      font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: .15s; font-family: inherit;
+    }
+    .n-btn:active { transform: scale(.92); opacity: .7; }
+    .n-btn.today-btn {
+      width: auto; padding: 0 14px; border-radius: 20px; font-size: 13px;
+    }
+    .n-spacer { width: 32px; }
+
+    /* ===== 星期头 ===== */
+    .wk-head {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      text-align: center; font-size: 11px; font-weight: 600;
+      color: var(--text-3); letter-spacing: 1px; margin-bottom: 6px;
+      padding: 0 2px;
+    }
+
+    /* ===== 日历网格 ===== */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px 2px;
+      flex: 1;
+      align-content: start;
+    }
+
+    /* ===== 日期格 ===== */
+    .day {
+      aspect-ratio: 1 / 1.05;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border-radius: 14px;
+      font-size: 15px; color: var(--text-3); cursor: pointer;
+      position: relative; transition: .15s; user-select: none;
+      font-feature-settings: 'tnum';
+    }
+    .day:active:not(.out):not(.fut) { transform: scale(.88); }
+    .day.out { color: var(--line); pointer-events: none; }
+    .day.fut { opacity: .25; pointer-events: none; }
+
+    /* 当天 - 细边框 */
+    .day.now { color: var(--text); }
+    .day.now::before {
+      content: ''; position: absolute; inset: 2px;
+      border: 1.5px solid var(--accent); border-radius: 12px;
+      pointer-events: none;
+    }
+
+    /* 打卡 - 底部小圆点，不填充背景 */
+    .day.done { color: var(--text); font-weight: 600; }
+    .day.done .dot {
+      display: block !important;
+    }
+    .dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--accent);
+      margin-top: 2.5px;
+      display: none;
+      animation: dotIn .2s ease;
+    }
+    @keyframes dotIn { from { opacity:0; transform:scale(.4); } to { opacity:1; transform:scale(1); } }
+
+    /* 选中态 - 轻微背景 */
+    .day.sel {
+      background: var(--accent-light);
+      color: var(--text); font-weight: 600;
+    }
+
+    /* 待打卡下划线 */
+    .day.wait .num::after {
+      content: ''; position: absolute; bottom: -2px; left: 50%;
+      transform: translateX(-50%);
+      width: 10px; height: 1.8px; border-radius: 1px; background: var(--accent);
+    }
+
+    .num { position: relative; line-height: 1; z-index: 1; }
+
+    /* ===== 底部栏 ===== */
+    .bot-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .bot-info { display: flex; flex-direction: column; gap: 2px; }
+    .bot-sel { font-size: 13px; color: var(--text-2); }
+    .bot-sel b { color: var(--text); font-weight: 500; }
+    .bot-hint { font-size: 11px; color: var(--text-3); }
+    .more-wrap { position: relative; }
+    .btn-more {
+      font-size: 13px; padding: 7px 14px; border-radius: 20px;
+      border: none; background: var(--accent-bg); color: var(--text);
+      cursor: pointer; font-family: inherit; transition: .15s;
+    }
+    .btn-more:active { transform: scale(.95); opacity:.7; }
+
+    .m-menu {
+      position: absolute; right: 0; bottom: calc(100% + 6px);
+      min-width: 160px; background: var(--card);
+      border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,.1);
+      overflow: hidden; opacity: 0; visibility: hidden;
+      transform: translateY(6px); transition: .2s; z-index: 100;
+    }
+    .m-menu.show { opacity:1; visibility:visible; transform:translateY(0); }
+    .mi {
+      width: 100%; padding: 13px 16px; border: none; background: none;
+      text-align: left; font-size: 14px; color: var(--text);
+      font-family: inherit; cursor: pointer;
+    }
+    .mi:active { background: var(--accent-light); }
+    .mi + mi { border-top: 1px solid var(--line); }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(70px + var(--safe-b));
+      transform: translateX(-50%) translateY(16px);
+      padding: 10px 22px; background: rgba(26,26,26,.88);
+      color: #fff; border-radius: 24px; font-size: 13px;
+      opacity: 0; pointer-events: none;
+      transition: .3s; z-index: 999; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== 弹窗 Bottom Sheet ===== */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      z-index: 9999; display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none; transition: .25s;
+    }
+    .overlay.show { opacity: 1; pointer-events: all; }
+    .sheet {
+      width: 100%; max-width: 480px;
+      background: var(--card);
+      border-radius: 20px 20px 0 0;
+      padding: 16px 18px calc(18px + var(--safe-b));
+      transform: translateY(100%); transition: .35s cubic-bezier(.32,.72,0,1);
+      max-height: 82vh; overflow-y: auto;
     }
     @media (min-width: 481px) {
-      .modal-mask {
-        align-items: center;
-        padding: 20px;
-      }
-      .modal-box {
-        border-radius: 24px;
-        transform: translateY(20px);
-        padding: 24px;
-        max-height: 80vh;
-      }
+      .overlay { align-items: center; padding: 20px; }
+      .sheet { border-radius: 20px; transform: translateY(20px); max-height: 80vh; padding: 24px; }
     }
-    .modal-mask.show .modal-box {
-      transform: translateY(0);
+    .overlay.show .sheet { transform: translateY(0); }
+    .grip {
+      width: 32px; height: 4px; background: #ddd; border-radius: 2px;
+      margin: 0 auto 14px;
     }
-    .modal-grip {
-      width: 36px;
-      height: 4px;
-      background: var(--border-fade);
-      border-radius: 2px;
-      margin: 0 auto 16px;
-    }
-    .modal-title {
-      font-size: 17px;
-      font-weight: 500;
-      color: var(--text-dark);
-      margin-bottom: 16px;
-      font-family: var(--font-display);
-      text-align: center;
-    }
-    .form-item {
-      margin-bottom: 12px;
-    }
-    .form-item label {
-      display: block;
-      font-size: 13px;
-      color: var(--text-light);
-      margin-bottom: 6px;
-    }
-    .form-item input, .form-item select {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-fade);
-      background: var(--accent-bg);
-      color: var(--text-dark);
-      font-family: var(--font-main);
-      font-size: 16px;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-    .form-item input:focus, .form-item select:focus {
-      outline: none;
-      border-color: var(--current-theme);
-    }
-    .form-item select {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23b5aea7' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 14px center;
-      padding-right: 36px;
-    }
-    .modal-btn-group {
-      display: flex;
-      gap: 10px;
-      margin-top: 20px;
-    }
-    .modal-btn {
-      flex: 1;
-      padding: 13px;
-      border-radius: 14px;
-      border: none;
-      font-size: 15px;
-      cursor: pointer;
-      font-family: var(--font-main);
-      font-weight: 500;
-    }
-    .btn-cancel {
-      background: var(--accent-bg);
-      color: var(--text-light);
-    }
-    .btn-save {
-      background: var(--current-theme);
-      color: #fff;
+    .sheet-title {
+      font-size: 17px; font-weight: 600; color: var(--text);
+      text-align: center; margin-bottom: 16px;
     }
 
-    /* === 小屏手机进一步优化 === */
+    /* 表单 */
+    .fi { margin-bottom: 12px; }
+    .fi label { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 5px; font-weight: 500; }
+    .fi input, .fi select {
+      width: 100%; padding: 11px 13px; border-radius: 12px;
+      border: 1.5px solid var(--line); background: var(--bg);
+      color: var(--text); font-size: 15px; font-family: inherit;
+      -webkit-appearance: none; appearance: none;
+      transition: .15s;
+    }
+    .fi input:focus, .fi select:focus { outline: none; border-color: var(--accent); }
+    .fi select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%238c8780' d='M0 0l5 6L10 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 13px center;
+      padding-right: 34px;
+    }
+    .btns { display: flex; gap: 10px; margin-top: 18px; }
+    .mbtn {
+      flex: 1; padding: 13px; border-radius: 14px; border: none;
+      font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: .15s;
+    }
+    .mbtn:active { transform: scale(.97); }
+    .mbtn.no { background: var(--bg); color: var(--text-2); }
+    .mbtn.yes { background: var(--accent); color: #fff; }
+
+    /* 小屏适配 */
     @media (max-width: 360px) {
-      .app-card {
-        padding: calc(10px + var(--safe-top)) 12px calc(14px + var(--safe-bottom));
-      }
-      .month-year-title {
-        font-size: 18px;
-      }
-      .day-cell {
-        font-size: 14px;
-      }
-      .stat-tag {
-        font-size: 11px;
-        padding: 3px 8px;
-      }
-      .progress-wrap {
-        width: 48px;
-        height: 48px;
-      }
-      .progress-ring {
-        width: 48px;
-        height: 48px;
-      }
-      .progress-text .pct {
-        font-size: 12px;
-      }
-      .progress-text {
-        font-size: 9px;
-      }
+      .app { padding: 8px 12px 8px; }
+      .mh-title { font-size: 21px; }
+      .day { font-size: 14px; border-radius: 12px; }
+      .prog-ring { width: 46px; height: 46px; }
+      .prog-pct { font-size: 12px; }
+      .mh-stat { font-size: 11px; padding: 2px 7px; }
     }
 
-    /* === 深色模式 === */
+    /* 深色模式 */
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg-main: #1c1b1a;
-        --card-bg: #282624;
-        --text-dark: #f1eeea;
-        --text-light: #a09b96;
-        --text-extra: #77726d;
-        --accent-light-bg: #373430;
-        --accent-bg: #322f2c;
-        --border-fade: #44413e;
+        --bg: #181818; --card: #222220; --text: #ecece8;
+        --text-2: #9a9690; --text-3: #5a5652;
+        --accent-light: #332e28; --accent-bg: #2a2723;
+        --line: #333130;
       }
-      input, select {
-        color: #f1eeea !important;
-      }
-      .more-menu {
-        background: #322f2c;
-      }
+      input, select { color: #ecece8 !important; }
+      .m-menu { background: #2a2723; }
     }
   </style>
 </head>
 <body>
-  <div class="app-card" id="app" data-screenshot>
-    <!-- 顶部标题 + 主题切换 -->
-    <div class="top-theme-bar">
-      <span class="app-title">健身打卡</span>
-      <div class="theme-group">
-        <div class="theme-dot dot-clay-light" data-theme="clayLight"></div>
-        <div class="theme-dot dot-clay-normal active" data-theme="clayNormal"></div>
-        <div class="theme-dot dot-clay-dark" data-theme="clayDark"></div>
+  <div class="app" id="app" data-screenshot>
+
+    <!-- 顶栏 -->
+    <div class="topbar">
+      <span class="brand">健身打卡</span>
+      <div class="themes">
+        <div class="t-dot a" data-t="light"></div>
+        <div class="t-dot b on" data-t="normal"></div>
+        <div class="t-dot c" data-t="dark"></div>
       </div>
     </div>
 
-    <!-- 月份 + 进度环 合并区 -->
-    <div class="header-section">
-      <div class="header-left">
-        <span class="month-year-title" id="yearMonthText">2026年 六月</span>
-        <div class="stat-row">
-          <span class="stat-tag">打卡 <span id="monthCount">0</span>天</span>
-          <span class="stat-tag">连续<span id="streakCount">0</span>天</span>
+    <!-- 月份 + 进度 -->
+    <div class="month-header">
+      <div class="mh-left">
+        <span class="mh-title" id="ymText">2026年 六月</span>
+        <div class="mh-stats">
+          <span class="mh-stat">打卡 <b id="mCnt">0</b> 天</span>
+          <span class="mh-stat">连续 <b id="sCnt">0</b> 天</span>
         </div>
       </div>
-      <div class="progress-wrap">
-        <svg class="progress-ring" width="56" height="56" viewBox="0 0 56 56">
-          <circle cx="28" cy="28" r="24" fill="none" stroke="var(--accent-bg)" stroke-width="4"/>
-          <circle id="progressArc" cx="28" cy="28" r="24" fill="none" stroke="var(--current-theme)" stroke-width="4" stroke-linecap="round"/>
+      <div class="prog-ring">
+        <svg width="52" height="52" viewBox="0 0 52 52">
+          <circle cx="26" cy="26" r="22" fill="none" stroke="var(--accent-bg)" stroke-width="3.5"/>
+          <circle id="arc" cx="26" cy="26" r="22" fill="none" stroke="var(--accent)" stroke-width="3.5"
+            stroke-linecap="round" stroke-dasharray="138.23" stroke-dashoffset="138.23"/>
         </svg>
-        <div class="progress-text">
-          <div class="pct" id="progressNum">0%</div>
-          <div>完成</div>
-        </div>
+        <div class="p-label"><span class="prog-pct" id="pct">0%</span><span class="prog-word">完成</span></div>
       </div>
     </div>
 
-    <!-- 月份切换 -->
-    <div class="month-nav">
-      <button class="nav-btn" id="prevMonth">‹</button>
-      <button class="nav-btn" id="todayBtn" style="font-size:13px;width:auto;padding:0 14px;border-radius:var(--radius-full);">今天</button>
-      <button class="nav-btn" id="nextMonth">›</button>
+    <!-- 导航 -->
+    <div class="nav-row">
+      <button class="n-btn" id="prevB">&lsaquo;</button>
+      <button class="n-btn today-btn" id="todayB">今天</button>
+      <button class="n-btn" id="nextB">&rsaquo;</button>
     </div>
 
-    <!-- 星期标题 -->
-    <div class="week-row">
-      <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
-    </div>
+    <!-- 星期 -->
+    <div class="wk-head"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
 
-    <!-- 日历容器 -->
-    <div class="calendar-grid month-view" id="calendarBox"></div>
+    <!-- 日历 -->
+    <div class="cal-grid" id="grid"></div>
 
-    <!-- 底部操作栏 -->
-    <div class="footer-bar">
-      <div class="footer-left">
-        <div class="select-tip">选中 · <strong id="selectedDayText">—</strong></div>
-        <div class="operate-hint">双击空白打卡<span class="tag-btn">点日期填训练</span></div>
+    <!-- 底部 -->
+    <div class="bot-bar">
+      <div class="bot-info">
+        <div class="bot-sel">选中 · <b id="selTxt">—</b></div>
+        <div class="bot-hint">双击空白打卡 · 点击日期填训练</div>
       </div>
-      <div>
-        <button class="more-btn" id="moreBtn">更多</button>
-        <div class="more-menu" id="moreMenu">
-          <button class="menu-item" id="toggleViewBtn">切换周/月视图</button>
-          <button class="menu-item" id="exportMonthBtn">导出本月截图</button>
-          <button class="menu-item" id="clearAllBtn">清空全部记录</button>
+      <div class="more-wrap">
+        <button class="btn-more" id="moreB">更多</button>
+        <div class="m-menu" id="menu">
+          <button class="mi" id="vBtn">切换周/月视图</button>
+          <button class="mi" id="eBtn">导出本月截图</button>
+          <button class="mi" id="cBtn">清空全部记录</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 训练录入弹窗 -->
-  <div class="modal-mask" id="trainModal">
-    <div class="modal-box">
-      <div class="modal-grip"></div>
-      <h3 class="modal-title" id="modalDateTitle">训练记录</h3>
-      <div class="form-item">
+  <!-- 训练弹窗 -->
+  <div class="overlay" id="modal">
+    <div class="sheet">
+      <div class="grip"></div>
+      <h3 class="sheet-title" id="mdT">训练记录</h3>
+      <div class="fi">
         <label>训练类型</label>
-        <select id="trainType">
-          <option value="力量训练">力量训练</option>
-          <option value="有氧">有氧</option>
-          <option value="瑜伽拉伸">瑜伽拉伸</option>
-        </select>
+        <select id="tType"><option value="力量训练">力量训练</option><option value="有氧">有氧</option><option value="瑜伽拉伸">瑜伽拉伸</option></select>
       </div>
-      <div class="form-item">
+      <div class="fi">
         <label>训练内容</label>
-        <input type="text" id="trainContent" placeholder="例如：深蹲、跑步、平板支撑">
+        <input type="text" id="tCont" placeholder="如：深蹲、跑步、平板支撑">
       </div>
-      <div class="form-item">
+      <div class="fi">
         <label>重量(kg)</label>
-        <input type="number" id="trainWeight" placeholder="无重量填0" inputmode="numeric">
+        <input type="number" id="tWgt" placeholder="无重量填0" inputmode="numeric">
       </div>
-      <div class="form-item">
+      <div class="fi">
         <label>组数</label>
-        <input type="number" id="trainGroup" placeholder="例如4" inputmode="numeric">
+        <input type="number" id="tGrp" placeholder="如：4" inputmode="numeric">
       </div>
-      <div class="modal-btn-group">
-        <button class="modal-btn btn-cancel" id="modalCancel">取消</button>
-        <button class="modal-btn btn-save" id="modalSave">保存并打卡</button>
+      <div class="btns">
+        <button class="mbtn no" id="mdNo">取消</button>
+        <button class="mbtn yes" id="mdYes">保存并打卡</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
+  <!-- Toast + 双击区 -->
   <div class="toast" id="toast"></div>
-  <div class="double-tap-area" id="tapArea"></div>
+  <div style="position:fixed;bottom:0;left:0;width:100%;height:55px;pointer-events:auto;z-index:-1;" id="tapArea"></div>
 
-  <script>
-    (function() {
-      'use strict';
-      const STORAGE_KEY = 'fitnessCheckRecord';
-      const TRAIN_RECORD_KEY = 'fitnessTrainLog';
-      const THEME_KEY = 'fitnessClayTheme';
-      let checkedMap = new Map();
-      let trainLog = {};
-      const THEME_LIST = ['clayLight','clayNormal','clayDark'];
-      let currentTheme = 'clayNormal';
-      let currentYear = 2026;
-      let currentMonth = 5;
-      let selectedDate = new Date(2026, 5, 18);
-      let pendingDate = null;
-      let lastTapTime = 0;
-      const DOUBLE_TAP_DELAY = 320;
-      let isWeekView = false;
-      let menuOpen = false;
+<script>
+(function() {
+  'use strict';
+  const SK = 'fitnessCheckRecord', TK = 'fitnessTrainLog', THK = 'fitnessClayTheme';
+  let ck = new Map(), log = {};
+  const TH = ['clayLight','clayNormal','clayDark'];
+  let curTH = 'clayNormal';
+  let y = 2026, m = 5;
+  let sel = new Date(2026, 5, 19);
+  let pend = null;
+  let lastT = 0;
+  let wkV = false, menuOn = false;
 
-      const $ = sel => document.querySelector(sel);
-      const calendarBox = $('#calendarBox');
-      const yearMonthText = $('#yearMonthText');
-      const monthCount = $('#monthCount');
-      const streakCount = $('#streakCount');
-      const selectedDayText = $('#selectedDayText');
-      const prevMonthBtn = $('#prevMonth');
-      const nextMonthBtn = $('#nextMonth');
-      const todayBtn = $('#todayBtn');
-      const tapArea = $('#tapArea');
-      const toastBox = $('#toast');
-      const trainModal = $('#trainModal');
-      const modalDateTitle = $('#modalDateTitle');
-      const trainType = $('#trainType');
-      const trainContent = $('#trainContent');
-      const trainWeight = $('#trainWeight');
-      const trainGroup = $('#trainGroup');
-      const modalCancel = $('#modalCancel');
-      const modalSave = $('#modalSave');
-      const toggleViewBtn = $('#toggleViewBtn');
-      const exportMonthBtn = $('#exportMonthBtn');
-      const clearAllBtn = $('#clearAllBtn');
-      const progressArc = $('#progressArc');
-      const progressNum = $('#progressNum');
-      const themeDots = document.querySelectorAll('.theme-dot');
-      const moreBtn = $('#moreBtn');
-      const moreMenu = $('#moreMenu');
+  const $ = s => document.querySelector(s);
+  const grid = $('#grid'), ymText = $('#ymText'), mCnt = $('#mCnt'), sCnt = $('#sCnt');
+  const selTxt = $('#selTxt'), arc = $('#arc'), pct = $('#pct');
+  const toast = $('#toast'), modal = $('#modal'), mdT = $('#mdT');
+  const tType = $('#tType'), tCont = $('#tCont'), tWgt = $('#tWgt'), tGrp = $('#tGrp');
+  const dots = document.querySelectorAll('.t-dot');
 
-      function getDateKey(y, m, d) {
-        const mon = String(m + 1).padStart(2, '0');
-        const day = String(d).padStart(2, '0');
-        return `${y}-${mon}-${day}`;
-      }
-      function getTodayObj() {
-        const t = new Date();
-        return { y: t.getFullYear(), m: t.getMonth(), d: t.getDate(), full: t };
-      }
-      function isDayChecked(y, m, d) {
-        return checkedMap.get(getDateKey(y, m, d)) === true;
-      }
-      function isFutureDay(y, m, d) {
-        const today = getTodayObj();
-        const target = new Date(y, m, d);
-        return target > today.full;
-      }
-      function calcMonthTotal(y, m) {
-        let total = 0;
-        const maxDay = new Date(y, m + 1, 0).getDate();
-        for (let d = 1; d <= maxDay; d++) {
-          if (isDayChecked(y, m, d)) total++;
-        }
-        return total;
-      }
-      function calcStreakDays() {
-        const today = getTodayObj();
-        let streak = 0;
-        let loopDate = new Date(today.full);
-        for (let i = 0; i < 90; i++) {
-          const y = loopDate.getFullYear();
-          const m = loopDate.getMonth();
-          const d = loopDate.getDate();
-          if (isDayChecked(y, m, d)) {
-            streak++;
-            loopDate.setDate(d - 1);
-          } else break;
-        }
-        return streak;
-      }
-      function updateProgressRing() {
-        const totalDay = new Date(currentYear, currentMonth + 1, 0).getDate();
-        const checkNum = calcMonthTotal(currentYear, currentMonth);
-        const percent = Math.round((checkNum / totalDay) * 100);
-        progressNum.textContent = percent + '%';
-        const circumference = 2 * Math.PI * 24;
-        const offset = circumference - (percent / 100) * circumference;
-        progressArc.style.strokeDasharray = circumference;
-        progressArc.style.strokeDashoffset = offset;
-      }
-      function showToast(msg) {
-        toastBox.textContent = msg;
-        toastBox.classList.add('show');
-        clearTimeout(toastBox.timer);
-        toastBox.timer = setTimeout(() => {
-          toastBox.classList.remove('show');
-        }, 1600);
-      }
-      function toggleCheck(y, m, d) {
-        const key = getDateKey(y, m, d);
-        if (checkedMap.has(key)) {
-          checkedMap.delete(key);
-          delete trainLog[key];
-          showToast('已取消当日打卡，训练记录已清空');
-        } else {
-          checkedMap.set(key, true);
-          showToast('打卡成功！坚持很棒');
-        }
-        selectedDate = new Date(y, m, d);
-        pendingDate = null;
-        saveAllData();
-        renderCalendar();
-      }
-      function saveAllData() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(checkedMap)));
-        localStorage.setItem(TRAIN_RECORD_KEY, JSON.stringify(trainLog));
-        localStorage.setItem(THEME_KEY, currentTheme);
-      }
-      function loadAllData() {
-        const str = localStorage.getItem(STORAGE_KEY);
-        if(str) try { checkedMap = new Map(Object.entries(JSON.parse(str))); }catch(e){}
-        const logStr = localStorage.getItem(TRAIN_RECORD_KEY);
-        if(logStr) try { trainLog = JSON.parse(logStr); }catch(e){}
-        const savedTheme = localStorage.getItem(THEME_KEY);
-        if(THEME_LIST.includes(savedTheme)) currentTheme = savedTheme;
-        applyTheme();
-      }
-      function applyTheme() {
-        themeDots.forEach(dot => dot.classList.remove('active'));
-        document.querySelector(`.theme-dot[data-theme="${currentTheme}"]`).classList.add('active');
-        const root = document.documentElement;
-        switch(currentTheme){
-          case 'clayLight':
-            root.style.setProperty('--current-theme', 'var(--clay-light)');
-            break;
-          case 'clayDark':
-            root.style.setProperty('--current-theme', 'var(--clay-dark)');
-            break;
-          default:
-            root.style.setProperty('--current-theme', 'var(--clay-normal)');
-        }
-      }
-      function initDemoData() {
-        const demoList = [
-          [2026,5,1],[2026,5,3],[2026,5,5],[2026,5,8],
-          [2026,5,10],[2026,5,12],[2026,5,15],[2026,5,17],
-          [2026,5,18],[2026,5,20],[2026,5,22],[2026,5,25]
-        ];
-        demoList.forEach(([y,m,d]) => checkedMap.set(getDateKey(y,m,d), true));
-        trainLog[getDateKey(2026,5,1)] = {type:"力量训练",content:"深蹲硬拉",weight:20,group:4};
-        trainLog[getDateKey(2026,5,3)] = {type:"有氧",content:"慢跑30分钟",weight:0,group:1};
-        saveAllData();
-      }
-      function openTrainModal(y,m,d) {
-        const key = getDateKey(y,m,d);
-        const dateObj = new Date(y,m,d);
-        const mName = dateObj.toLocaleString('zh-CN', { month: 'long' });
-        modalDateTitle.textContent = `${y}年${mName}${d}日`;
-        if(trainLog[key]) {
-          trainType.value = trainLog[key].type;
-          trainContent.value = trainLog[key].content;
-          trainWeight.value = trainLog[key].weight;
-          trainGroup.value = trainLog[key].group;
-        } else {
-          trainType.value = "力量训练";
-          trainContent.value = "";
-          trainWeight.value = "";
-          trainGroup.value = "";
-        }
-        trainModal.dataset.targetKey = key;
-        trainModal.classList.add('show');
-      }
-      function closeTrainModal() {
-        trainModal.classList.remove('show');
-      }
-      function saveTrainLog() {
-        const key = trainModal.dataset.targetKey;
-        const logData = {
-          type: trainType.value,
-          content: trainContent.value,
-          weight: Number(trainWeight.value) || 0,
-          group: Number(trainGroup.value) || 0
-        };
-        trainLog[key] = logData;
-        checkedMap.set(key, true);
-        saveAllData();
-        closeTrainModal();
-        showToast('训练记录保存成功');
-        renderCalendar();
-      }
-      function clearAllRecord() {
-        closeMoreMenu();
-        if(!confirm('确定清空所有打卡与训练记录？此操作不可恢复！')) return;
-        checkedMap.clear();
-        trainLog = {};
-        saveAllData();
-        renderCalendar();
-        showToast('全部记录已清空');
-      }
-      async function exportMonthScreenshot() {
-        closeMoreMenu();
-        showToast('正在生成截图...');
-        const targetDom = document.querySelector('[data-screenshot]');
-        try {
-          const canvas = await html2canvas(targetDom, {
-            backgroundColor: null,
-            scale: window.devicePixelRatio
-          });
-          const link = document.createElement('a');
-          link.download = `${currentYear}年${currentMonth+1}月健身打卡.png`;
-          link.href = canvas.toDataURL('image/png');
-          link.click();
-          showToast('截图已下载');
-        } catch(err) {
-          showToast('截图生成失败，请重试');
-          console.error(err);
-        }
-      }
-      function toggleViewMode() {
-        closeMoreMenu();
-        isWeekView = !isWeekView;
-        if(isWeekView) {
-          calendarBox.classList.remove('month-view');
-          calendarBox.classList.add('week-view');
-        } else {
-          calendarBox.classList.remove('week-view');
-          calendarBox.classList.add('month-view');
-        }
-        renderCalendar();
-      }
-      function toggleMoreMenu() {
-        menuOpen = !menuOpen;
-        if(menuOpen) moreMenu.classList.add('show');
-        else moreMenu.classList.remove('show');
-      }
-      function closeMoreMenu() {
-        menuOpen = false;
-        moreMenu.classList.remove('show');
-      }
-      function renderCalendar() {
-        const year = currentYear;
-        const month = currentMonth;
-        const today = getTodayObj();
-        const selY = selectedDate.getFullYear();
-        const selM = selectedDate.getMonth();
-        const selD = selectedDate.getDate();
+  function dk(yy, mm, dd) { return `${yy}-${String(mm+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`; }
+  function now() { const t=new Date(); return{y:t.getFullYear(),m:t.getMonth(),d:t.getDate(),f:t}; }
+  function isCk(yy,mm,dd) { return ck.get(dk(yy,mm,dd))===true; }
+  function fut(yy,mm,dd) { return new Date(yy,mm,dd)>now().f; }
+  function mTotal() { let n=0,M=new Date(y,m+1,0).getDate();for(let d=1;d<=M;d++)if(isCk(y,m,d))n++;return n; }
+  function streak() { const t=now();let n=0,d=new Date(t.f);for(let i=0;i<90;i++){const yy=d.getFullYear(),mm=d.getMonth(),dd=d.getDate();if(isCk(yy,mm,dd)){n++;d.setDate(dd-1)}else break;}return n; }
+  function updProg() {
+    const total=new Date(y,m+1,0).getDate(), n=mTotal();
+    pct.textContent=Math.round(n/total*100)+'%';
+    const C=2*Math.PI*22;
+    arc.setAttribute('stroke-dashoffset', C-(n/total)*C);
+  }
+  function show(msg) { toast.textContent=msg;toast.classList.add('show');clearTimeout(show.t);show.t=setTimeout(()=>toast.classList.remove('show'),1500); }
+  function toggle(yy,mm,dd){
+    const k=dk(yy,mm,dd);
+    if(ck.has(k)){ck.delete(k);delete log[k];show('已取消打卡');}
+    else{ck.set(k,true);show('打卡成功！坚持很棒');}
+    sel=new Date(yy,mm,dd);pend=null;save();render();
+  }
+  function save(){localStorage.setItem(SK,JSON.stringify(Object.fromEntries(ck)));localStorage.setItem(TK,JSON.stringify(log));localStorage.setItem(THK,curTH);}
+  function load(){
+    const s=localStorage.getItem(SK);if(s)try{ck=new Map(Object.entries(JSON.parse(s)));}catch(e){}
+    const l=localStorage.getItem(TK);if(l)try{log=JSON.parse(l);}catch(e){}
+    const t=localStorage.getItem(THK);if(TH.includes(t))curTH=t;applyTh();
+  }
+  function applyTh(){
+    dots.forEach(d=>d.classList.remove('on'));
+    document.querySelector(`.t-dot[data-t="${curTH.replace('clay','').toLowerCase()}"]`)?.classList.add('on') ||
+    document.querySelector(`.t-dot[data-t="${curTH}"]`)?.classList.add('on');
+    const r=document.documentElement;
+    if(curTH==='clayLight')r.style.setProperty('--accent','#e2c8b4');
+    else if(curTH==='clayDark')r.style.setProperty('--accent','#b9855c');
+    else r.style.setProperty('--accent','#d4a373');
+  }
+  function demo(){
+    [[2026,5,1],[2026,5,3],[2026,5,5],[2026,5,8],[2026,5,10],[2026,5,12],
+     [2026,5,15],[2026,5,17],[2026,5,18],[2026,5,20],[2026,5,22],[2026,5,25]]
+    .forEach(([yy,mm,dd])=>ck.set(dk(yy,mm,dd),true));
+    log[dk(2026,5,1)]={type:'力量训练',content:'深蹲硬拉',weight:20,group:4};
+    log[dk(2026,5,3)]={type:'有氧',content:'慢跑30分钟',weight:0,group:1};
+    save();
+  }
+  function openM(yy,mm,dd){
+    const k=dk(yy,mm,dd), dt=new Date(yy,mm,dd);
+    mdT.textContent=`${yy}年${dt.toLocaleString('zh-CN',{month:'long'})}${dd}日`;
+    if(log[k]){tType.value=log[k].type;tCont.value=log[k].content;tWgt.value=log[k].weight;tGrp.value=log[k].group;}
+    else{tType.value='力量训练';tCont.value='';tWgt.value='';tGrp.value='';}
+    modal.dataset.k=k;modal.classList.add('show');
+  }
+  function closeM(){modal.classList.remove('show');}
+  function saveLog(){
+    const k=modal.dataset.k;
+    log[k]={type:tType.value,content:tCont.value,weight:Number(tWgt.value)||0,group:Number(tGrp.value)||0};
+    ck.set(k,true);save();closeM();show('保存成功');render();
+  }
+  function clearAll(){
+    closeMenu();if(!confirm('确定清空全部记录？不可恢复！'))return;
+    ck.clear();log={};save();render();show('已清空');
+  }
+  async function exportImg(){
+    closeMenu();show('生成截图...');
+    try{
+      const c=await html2canvas($('[data-screenshot]'),{backgroundColor:null,scale:devicePixelRatio});
+      const a=document.createElement('a');a.download=`${y}年${m+1}月健身打卡.png`;a.href=c.toDataURL('image/png');a.click();show('已下载');
+    }catch(e){show('失败，重试');}
+  }
+  function toggleV(){closeMenu();wkV=!wkV;render();}
+  function tMenu(){menuOn=!menuOn;$('#menu').classList.toggle('show',menuOn);}
+  function closeMenu(){menuOn=false;$('#menu').classList.remove('show');}
 
-        const monthCN = new Date(year, month, 1).toLocaleString('zh-CN', { month: 'long' });
-        yearMonthText.textContent = `${year}年 ${monthCN}`;
+  function render(){
+    const td=now(), sy=sel.getFullYear(), sm=sel.getMonth(), sd=sel.getDate();
+    const mn=new Date(y,m,1).toLocaleString('zh-CN',{month:'long'});
+    ymText.textContent=`${y}年 ${mn}`;
+    const fd=new Date(y,m,1), tot=new Date(y,m+1,0).getDate();
+    let fw=(fd.getDay()||7), blank=fw-1, pLast=new Date(y,m,0).getDate();
 
-        const firstDate = new Date(year, month, 1);
-        const daysTotal = new Date(year, month + 1, 0).getDate();
-        let firstWeek = firstDate.getDay() || 7;
-        const preBlank = firstWeek - 1;
-        const preLastDay = new Date(year, month, 0).getDate();
-
-        let html = '';
-        const totalCells = isWeekView ? 7 : 42;
-        for (let i = 0; i < totalCells; i++) {
-          let cellY = year, cellM = month, cellDay;
-          let isOtherMonth = false;
-          if(isWeekView) {
-            const weekStart = new Date(selectedDate);
-            weekStart.setDate(selectedDate.getDate() - ((selectedDate.getDay() || 7) - 1) + i);
-            cellY = weekStart.getFullYear();
-            cellM = weekStart.getMonth();
-            cellDay = weekStart.getDate();
-            if(cellM !== month || cellY !== year) isOtherMonth = true;
-          } else {
-            if (i < preBlank) {
-              cellDay = preLastDay - (preBlank - i - 1);
-              cellM = month - 1;
-              if (cellM < 0) { cellM = 11; cellY = year - 1; }
-              isOtherMonth = true;
-            } else if (i >= preBlank + daysTotal) {
-              cellDay = i - preBlank - daysTotal + 1;
-              cellM = month + 1;
-              if (cellM > 11) { cellM = 0; cellY = year + 1; }
-              isOtherMonth = true;
-            } else {
-              cellDay = i - preBlank + 1;
-            }
-          }
-
-          const checked = isDayChecked(cellY, cellM, cellDay);
-          const isToday = cellY === today.y && cellM === today.m && cellDay === today.d;
-          const isSelected = cellY === selY && cellM === selM && cellDay === selD && !isOtherMonth;
-          const isPending = pendingDate && cellY === pendingDate.y && cellM === pendingDate.m && cellDay === pendingDate.d && !isOtherMonth;
-          const isDisabled = isFutureDay(cellY, cellM, cellDay) && !checked;
-
-          let cls = 'day-cell';
-          if (isOtherMonth) cls += ' other-month';
-          if (isToday) cls += ' today';
-          if (checked) cls += ' checked';
-          if (isSelected) cls += ' selected';
-          if (isPending) cls += ' pending';
-          if (isDisabled) cls += ' disabled';
-
-          html += `
-            <div class="${cls}" data-y="${cellY}" data-m="${cellM}" data-d="${cellDay}">
-              <span class="num-wrap">${cellDay}</span>
-              <span class="dot-mark"></span>
-            </div>
-          `;
-        }
-        calendarBox.innerHTML = html;
-
-        monthCount.textContent = calcMonthTotal(year, month);
-        streakCount.textContent = calcStreakDays();
-        updateProgressRing();
-
-        if (selectedDate) {
-          const mName = selectedDate.toLocaleString('zh-CN', { month: 'long' });
-          selectedDayText.textContent = `${selectedDate.getFullYear()}年${mName}${selectedDate.getDate()}日`;
-        } else {
-          selectedDayText.textContent = '—';
-        }
+    let h='', cells=wkV?7:42;
+    for(let i=0;i<cells;i++){
+      let cy=y,cm=m,cd,out=false;
+      if(wkV){const ws=new Date(sel);ws.setDate(sd-((sd.getDay()||7)-1)+i);cy=ws.getFullYear();cm=ws.getMonth();cd=ws.getDate();if(cm!==m||cy!==y)out=true;}
+      else{
+        if(i<blank){cd=pLast-(blank-i-1);cm=m-1;if(cm<0){cm=11;cy=y-1;}out=true;}
+        else if(i>=blank+tot){cd=i-blank-tot+1;cm=m+1;if(cm>11){cm=0;cy=y+1;}out=true;}
+        else cd=i-blank+1;
       }
+      const done=isCk(cy,cm,cd), tod=cy===td.y&&cm===td.m&&cd===td.d,
+            sl=cy===sy&&cm===sm&&cd===sd&&!out,
+            wai=pend&&cy===pend.y&&cm===pend.m&&cd===pend.d&&!out,
+            dis=fut(cy,cm,cd)&&!done;
+      let c='day';
+      if(out)c+=' out';if(tod)c+=' now';if(done)c+=' done';if(sl)c+=' sel';if(wai)c+=' wait';if(dis)c+=' fut';
+      h+=`<div class="${c}" data-y="${cy}" data-m="${cm}" data-d="${cd}"><span class="num">${cd}</span><span class="dot"></span></div>`;
+    }
+    grid.innerHTML=h;
+    mCnt.textContent=mTotal();sCnt.textContent=streak();updProg();
+    sel.innerText=sel?`${sel.getFullYear()}年${sel.toLocaleString('zh-CN',{month:'long'})}${sel.getDate()}日}`:'—';
+  }
 
-      function handleCellClick(e) {
-        closeMoreMenu();
-        const cell = e.target.closest('.day-cell');
-        if (!cell || cell.classList.contains('other-month') || cell.classList.contains('disabled')) return;
-        const y = +cell.dataset.y;
-        const m = +cell.dataset.m;
-        const d = +cell.dataset.d;
-        pendingDate = { y, m, d };
-        selectedDate = new Date(y, m, d);
-        openTrainModal(y,m,d);
-        renderCalendar();
-      }
-      function doubleTapCheck() {
-        closeMoreMenu();
-        if (!pendingDate) {
-          const y = selectedDate.getFullYear();
-          const m = selectedDate.getMonth();
-          const d = selectedDate.getDate();
-          if (isFutureDay(y, m, d)) {
-            showToast('无法打卡未来日期');
-            return;
-          }
-          toggleCheck(y, m, d);
-          return;
-        }
-        const { y, m, d } = pendingDate;
-        if (isFutureDay(y, m, d)) {
-          showToast('无法打卡未来日期');
-          pendingDate = null;
-          renderCalendar();
-          return;
-        }
-        toggleCheck(y, m, d);
-      }
-      function switchMonth(delta) {
-        closeMoreMenu();
-        currentMonth += delta;
-        if (currentMonth < 0) {
-          currentMonth = 11;
-          currentYear -= 1;
-        }
-        if (currentMonth > 11) {
-          currentMonth = 0;
-          currentYear += 1;
-        }
-        pendingDate = null;
-        const selY = selectedDate.getFullYear();
-        const selM = selectedDate.getMonth();
-        if (selY !== currentYear || selM !== currentMonth) {
-          selectedDate = new Date(currentYear, currentMonth, 1);
-        }
-        renderCalendar();
-      }
-      function goToToday() {
-        closeMoreMenu();
-        const today = getTodayObj();
-        currentYear = today.y;
-        currentMonth = today.m;
-        selectedDate = new Date(today.y, today.m, today.d);
-        pendingDate = null;
-        renderCalendar();
-      }
-      function checkDoubleTap() {
-        closeMoreMenu();
-        const now = Date.now();
-        if (now - lastTapTime < DOUBLE_TAP_DELAY) {
-          doubleTapCheck();
-          lastTapTime = 0;
-          return;
-        }
-        lastTapTime = now;
-      }
+  // 事件
+  document.addEventListener('click',e=>{if(!$('#app').contains(e.target))closeMenu();});
+  $('#moreB').addEventListener('click',tMenu);
+  $('#vBtn').addEventListener('click',toggleV);
+  $('#eBtn').addEventListener('click',exportImg);
+  $('#cBtn').addEventListener('click',clearAll);
 
-      // 事件绑定
-      document.addEventListener('click', e => {
-        if (!$('#app').contains(e.target)) closeMoreMenu();
-      });
-      moreBtn.addEventListener('click', toggleMoreMenu);
-      toggleViewBtn.addEventListener('click', toggleViewMode);
-      exportMonthBtn.addEventListener('click', exportMonthScreenshot);
-      clearAllBtn.addEventListener('click', clearAllRecord);
+  grid.addEventListener('click',e=>{
+    closeMenu();
+    const cell=e.target.closest('.day');
+    if(!cell||cell.classList.contains('out')||cell.classList.contains('fut'))return;
+    const cy=+cell.dataset.y, cm=+cell.dataset.m, cd=+cell.dataset.d;
+    pend={y:cy,m:cm,d:cd};sel=new Date(cy,cm,cd);
+    openM(cy,cm,cd);render();
+  });
+  $('#tapArea').addEventListener('click',()=>{
+    closeMenu();
+    if(!pend){const yy=sel.getFullYear(),mm=sel.getMonth(),dd=sel.getDate();if(fut(yy,mm,dd)){show('无法打卡未来日期');return;}toggle(yy,mm,dd);return;}
+    const{yy:mm,mm:nn,dd}=pend;if(fut(mm,nn,dd)){show('无法打卡未来日期');pend=null;render();return;}
+    toggle(mm,nn,dd);
+  });
+  document.addEventListener('dblclick',e=>{if(e.target.closest('.day,.n-btn,.t-dot,.overlay,.btn-more,.m-menu'))return;closeMenu();
+    if(!pend){const yy=sel.getFullYear(),mm=sel.getMonth(),dd=sel.getDate();if(fut(yy,mm,dd)){show('无法打卡未来日期');return;}toggle(yy,mm,dd);return;}
+    const{yy:mm,mm:nn,dd}=pend;if(fut(mm,nn,dd)){show('无法打卡未来日期');pend=null;render();return;}toggle(mm,nn,dd);
+  });
+  $('#prevB').addEventListener('click',()=>{closeMenu();m--;if(m<0){m=11;y--}pend=null;if(sel.getFullYear()!==y||sel.getMonth()!==m)sel=new Date(y,m,1);render();});
+  $('#nextB').addEventListener('click',()=>{closeMenu();m++;if(m>11){m=0;y++}pend=null;if(sel.getFullYear()!==y||sel.getMonth()!==m)sel=new Date(y,m,1);render();});
+  $('#todayB').addEventListener('click',()=>{closeMenu();const t=now();y=t.y;m=t.m;sel=new Date(t.y,t.m,t.d);pend=null;render();});
 
-      calendarBox.addEventListener('click', handleCellClick);
-      tapArea.addEventListener('click', checkDoubleTap);
-      document.addEventListener('dblclick', e => {
-        if (e.target.closest('.day-cell, .nav-btn, .theme-dot, .modal-mask, .more-btn, .more-menu')) return;
-        doubleTapCheck();
-      });
-      prevMonthBtn.addEventListener('click', () => switchMonth(-1));
-      nextMonthBtn.addEventListener('click', () => switchMonth(1));
-      todayBtn.addEventListener('click', goToToday);
-      document.addEventListener('keydown', e => {
-        if (e.key === 'ArrowLeft') switchMonth(-1);
-        if (e.key === 'ArrowRight') switchMonth(1);
-      });
+  // 滑动
+  let tx=0,ty=0;
+  document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(e.target.closest('.sheet,.m-menu,input,select,.n-btn,.t-dot,.btn-more'))return;
+    const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4){dx>0?$('#prevB').click():$('#nextB').click();}
+  },{passive:true});
 
-      // 滑动切换月份（排除弹窗和输入框区域）
-      let touchStartX = 0;
-      let touchStartY = 0;
-      document.addEventListener('touchstart', e => {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      });
-      document.addEventListener('touchend', e => {
-        if (e.target.closest('.modal-box, .more-menu, input, select, .nav-btn, .theme-dot, .more-btn')) return;
-        const diffX = e.changedTouches[0].clientX - touchStartX;
-        const diffY = e.changedTouches[0].clientY - touchStartY;
-        if (Math.abs(diffX) > 60 && Math.abs(diffX) > Math.abs(diffY) * 1.5) {
-          diffX > 0 ? switchMonth(-1) : switchMonth(1);
-        }
-      });
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')$('#prevB').click();if(e.key==='ArrowRight')$('#nextB').click();});
+  $('#mdNo').addEventListener('click',closeM);
+  $('#mdYes').addEventListener('click',saveLog);
+  modal.addEventListener('click',e=>{if(e.target===modal)closeM();});
 
-      modalCancel.addEventListener('click', closeTrainModal);
-      modalSave.addEventListener('click', saveTrainLog);
-      trainModal.addEventListener('click', e => { if(e.target === trainModal) closeTrainModal(); });
+  dots.forEach(dot=>dot.addEventListener('click',()=>{
+    closeMenu();curTH=dot.dataset.t||('clay'+dot.dataset.t.charAt(0).toUpperCase()+dot.dataset.t.slice(1));save();applyTh();render();
+  }));
 
-      themeDots.forEach(dot => {
-        dot.addEventListener('click', () => {
-          closeMoreMenu();
-          currentTheme = dot.dataset.theme;
-          saveAllData();
-          applyTheme();
-          renderCalendar();
-        });
-      });
-
-      function init() {
-        loadAllData();
-        if(checkedMap.size === 0) initDemoData();
-        const today = getTodayObj();
-        currentYear = today.y;
-        currentMonth = today.m;
-        selectedDate = new Date(today.y, today.m, today.d);
-        renderCalendar();
-      }
-      init();
-    })();
-  </script>
+  function init(){
+    load();if(ck.size===0)demo();
+    const t=now();y=t.y;m=t.m;sel=new Date(t.y,t.m,t.d);render();
+  }
+  init();
+})();
+</script>
 </body>
 </html>
